@@ -20,7 +20,7 @@ Source: `C:\Users\woori\OneDrive\Documents\monochromeMOBILE` (`deccomo1/mobile` 
 - `ios/Monochrome/Data/DesktopLibraryStore.swift` stores the desktop address + pairing code, fetches/caches `/api/library`, maps tracks/albums to the app's `Track`/`Album` models, and registers stream URLs in `DesktopStreams`.
 - `ios/Monochrome/UI/Screens/DesktopLibraryScreen.swift` adds a **Local Files** tab in Library: connect form, albums grid, album sheet, songs list, play/shuffle. Playback routes through `CoreData.resolveStream` / `PlayerEngine.resolve` (with `DownloadStore.canPlay` allowing LAN streams even in offline mode).
 - `ios/project.yml` allows local-network HTTP (`NSAppTransportSecurity.NSAllowsArbitraryLoads` + `NSAllowsLocalNetworking`) and updates the local-network usage text.
-- `.github/workflows/build-ios-ipa.yml` builds an unsigned IPA on GitHub Actions (`workflow_dispatch` or pushes to `desktop-local-sync`).
+- `.github/workflows/build-ios-ipa.yml` builds an unsigned IPA on GitHub Actions (`macos-26-intel`, because arm64 runners were capacity-limited; installs XcodeGen from the release zip and the Metal toolchain with `xcodebuild -downloadComponent MetalToolchain`, builds only the device `aarch64-apple-ios` core slice, caches `core/target`, then archives and uploads the `ios-ipa` artifact).
 
 ## Usage
 
