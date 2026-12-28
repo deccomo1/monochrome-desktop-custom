@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "cd web && bun install && bun run dev --port 1420 --strictPort",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "cd web && bun install --frozen-lockfile && bun run build",
+    "beforeBuildCommand": "cd web && npm run build:tauri",
     "frontendDist": "../web/dist"
   },
   "app": {
