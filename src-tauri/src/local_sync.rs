@@ -48,6 +48,9 @@ struct SyncConfig {
 #[serde(rename_all = "camelCase")]
 struct SyncTrack {
     id: String,
+    /// Folder-relative path; matches the `local-<path>` track IDs used by
+    /// playlists so the phone can map playlist entries to shared tracks.
+    local_path: String,
     title: String,
     artists: Vec<String>,
     album: String,
@@ -224,6 +227,7 @@ fn view(inner: &Inner) -> LocalSyncView {
 
 struct ParsedTrack {
     id: String,
+    local_path: String,
     path: PathBuf,
     title: String,
     artists: Vec<String>,
@@ -351,6 +355,7 @@ fn read_track(path: &Path, rel: &str) -> Result<ParsedTrack, String> {
 
     Ok(ParsedTrack {
         id: format!("desktop-{}", fnv1a_hex(rel.as_bytes())),
+        local_path: rel.to_string(),
         path: path.to_path_buf(),
         title,
         artists,
@@ -491,6 +496,7 @@ fn scan_folder(root: &Path) -> Result<Library, String> {
             }
             library.tracks.push(SyncTrack {
                 id: track.id.clone(),
+                local_path: track.local_path.clone(),
                 title: track.title.clone(),
                 artists: track.artists.clone(),
                 album: album.title.clone(),
