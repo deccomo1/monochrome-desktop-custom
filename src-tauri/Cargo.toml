@@ -34,6 +34,11 @@ reqwest = { version = "0.12", default-features = false, features = ["blocking", 
 parking_lot = "0.12"
 crossbeam-channel = "0.5"
 base64 = "0.22"
+lofty = "0.22"
+rfd = "0.15"
+tiny_http = "0.12"
+rand = "0.8"
+local-ip-address = "0.6"
 
 [target.'cfg(windows)'.dependencies]
 souvlaki = { version = "0.8", default-features = false, features = ["use_zbus"] }

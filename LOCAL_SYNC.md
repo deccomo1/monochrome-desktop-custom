@@ -1,0 +1,46 @@
+# Local Files Sync (Desktop → iPhone)
+
+The desktop app shares a music folder over the local network so the Monochrome iOS app can show albums and songs and stream them.
+
+## Desktop side
+
+- `src-tauri/src/local_sync.rs` adds a small HTTP server on port `48321` (falls back to the next free port up to `48360`) and a native folder picker (`rfd`). It scans the chosen folder with `lofty` for tags, durations and embedded cover art, groups tracks into albums (`desktop-*` / `desktop-album-*` ids), and persists `{folder, token}` to `local_sync.json` in the app config directory.
+- Endpoints (all require the pairing token via `?token=` or `X-Monochrome-Token`):
+  - `GET /api/library` → JSON with `name`, `tracks`, `albums`
+  - `GET /api/stream/<trackId>` → audio bytes with `Range` support
+  - `GET /api/cover/<trackId>` → embedded cover image (on demand, cached in memory)
+  - `GET /api/ping`
+- The scan runs on app start when a folder is saved, and the server keeps running while desktop is open (including minimized to tray). Rescan from the UI after changing files.
+- The v2 frontend panel is in `web/src/features/library/DesktopSyncPanel.tsx` and calls `local_sync_status`, `local_sync_choose_folder`, `local_sync_set_folder`, `local_sync_rescan`, `local_sync_clear`.
+
+## iPhone side
+
+Source: `C:\Users\woori\OneDrive\Documents\monochromeMOBILE` (`deccomo1/mobile` fork, branch `desktop-local-sync`).
+
+- `ios/Monochrome/Data/DesktopLibraryStore.swift` stores the desktop address + pairing code, fetches/caches `/api/library`, maps tracks/albums to the app's `Track`/`Album` models, and registers stream URLs in `DesktopStreams`.
+- `ios/Monochrome/UI/Screens/DesktopLibraryScreen.swift` adds a **Local Files** tab in Library: connect form, albums grid, album sheet, songs list, play/shuffle. Playback routes through `CoreData.resolveStream` / `PlayerEngine.resolve` (with `DownloadStore.canPlay` allowing LAN streams even in offline mode).
+- `ios/project.yml` allows local-network HTTP (`NSAppTransportSecurity.NSAllowsArbitraryLoads` + `NSAllowsLocalNetworking`) and updates the local-network usage text.
+- `.github/workflows/build-ios-ipa.yml` builds an unsigned IPA on GitHub Actions (`workflow_dispatch` or pushes to `desktop-local-sync`).
+
+## Usage
+
+1. Keep Monochrome Desktop open and on the same Wi-Fi as the iPhone.
+2. Desktop → **Library → Local Files → Sync with Monochrome for iPhone → Choose Music Folder**. Allow the Windows Firewall prompt the first time.
+3. Copy the **Address** (`http://<lan-ip>:48321`) and **Pairing code**.
+4. iPhone → **Library → Local Files** → enter both → **Connect**. Albums/songs load; tap an album or Play/Shuffle to stream.
+
+## Rebuilding
+
+Desktop (Windows, Rust + Tauri):
+
+```powershell
+cd C:\Users\woori\OneDrive\Documents\monochromeDESKTOP
+$env:LIBCLANG_PATH = 'C:\Users\woori\AppData\Roaming\Python\Python310\site-packages\clang\native'
+npx tauri build --no-bundle
+# copy src-tauri\target\release\monochromedesktop.exe over
+# C:\Users\woori\AppData\Local\Monochrome Desktop\monochromedesktop.exe
+```
+
+`web/` is the v2 frontend checkout (`deccomo1/monochrome` branch `v2`); `src-tauri/tauri.conf.json` runs `npm run build:tauri` there instead of bun.
+
+iOS IPA: push to `deccomo1/mobile` branch `desktop-local-sync`, wait for the **Build unsigned iOS IPA** workflow, download the `ios-ipa` artifact, unzip to get `Monochrome-DesktopLocalSync-unsigned.ipa`, then sideload it (SideStore/Sideloadly/AltStore) over the installed Monochrome app.

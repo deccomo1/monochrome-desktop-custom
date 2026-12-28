@@ -1,5 +1,6 @@
 mod audio;
 mod discord;
+mod local_sync;
 mod log;
 mod media;
 mod offline;
@@ -134,6 +135,11 @@ pub fn run() {
             offline::offline_index_read,
             offline::offline_index_write,
             offline::offline_clear,
+            local_sync::local_sync_status,
+            local_sync::local_sync_choose_folder,
+            local_sync::local_sync_set_folder,
+            local_sync::local_sync_rescan,
+            local_sync::local_sync_clear,
             updates::update_set_auto,
             updates::update_set_busy,
             updates::update_check,
@@ -141,6 +147,7 @@ pub fn run() {
         ])
         .setup(|app| {
             log::setup(app.handle());
+            local_sync::setup(app.handle());
             let updater_handle = app.handle().clone();
 
             #[cfg(not(debug_assertions))]
