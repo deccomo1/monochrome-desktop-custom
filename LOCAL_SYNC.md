@@ -34,6 +34,13 @@ Source: `C:\Users\woori\OneDrive\Documents\monochromeMOBILE` (`deccomo1/mobile` 
 3. Copy the **Address** (`http://<lan-ip>:48321`) and **Pairing code**.
 4. iPhone → **Library → Local Files** → enter both → **Connect**. Albums/songs load; tap an album or Play/Shuffle to stream.
 
+## Updating the iPhone app without losing data
+
+- Install the new IPA **over** the existing Monochrome app with the same sideload tool (SideStore/AltStore/Sideloadly) and the **same Apple ID**. Do **not** delete the old app first. The bundle ID stays `st.monochrome.ios` and each build ships a higher version/build (`MARKETING_VERSION` `1.0.1`, `CFBundleVersion` = CI run number), so iOS treats it as an update and keeps the app's data container.
+- Preserved on update: account/session Keychain items, `Application Support/core` (library history, playlists, catalog downloads), `DesktopDownloads` and `DesktopCovers` / `DesktopLibraryStore`'s pairing code and cached library (`desktop-library.json`), and `UserDefaults`.
+- Uninstalling the app, or signing the new IPA with a different Apple ID/team or bundle ID, makes iOS delete the old container — data can't be read from another signing identity. For that case, use **Settings → Data → Library Backup / Settings Backup** (JSON export/import) before switching, sign in to restore cloud playlists, and re-enter the desktop pairing code in Local Files to re-download local files.
+- Settings → Updates → **Current version** shows `short-version (build)` so you can confirm the update installed.
+
 ## Rebuilding
 
 Desktop (Windows, Rust + Tauri):
