@@ -2,6 +2,8 @@
 
 The desktop app shares a music folder over the local network so the Monochrome iOS app can show albums and songs and stream them.
 
+> **Upkeep, rebuilding, and recovering after official Monochrome updates:** see the standalone toolkit at `C:\Users\woori\OneDrive\Documents\monochrome-custom\README.md` (backed up at https://github.com/deccomo1/monochrome-custom). It contains `scripts\status.ps1`, `scripts\build-desktop.ps1`, `scripts\build-ios.ps1`, reference patches, and `AI-HANDOFF.md` — a copy-paste prompt for any free AI (e.g. Claude free) that works without an OpenCode subscription. This desktop source is backed up at https://github.com/deccomo1/monochrome-desktop-custom (`main`).
+
 ## Desktop side
 
 - `src-tauri/src/local_sync.rs` adds a small HTTP server on port `48321` (falls back to the next free port up to `48360`) and a native folder picker (`rfd`). It scans the chosen folder with `lofty` for tags, durations and embedded cover art, groups tracks into albums (`desktop-*` / `desktop-album-*` ids), and persists `{folder, token}` to `local_sync.json` in the app config directory.
