@@ -4,6 +4,7 @@ mod local_sync;
 mod log;
 mod media;
 mod offline;
+mod spectrima;
 mod updates;
 mod window;
 
@@ -140,6 +141,7 @@ pub fn run() {
             local_sync::local_sync_set_folder,
             local_sync::local_sync_rescan,
             local_sync::local_sync_clear,
+            spectrima::spectrima_play,
             updates::update_set_auto,
             updates::update_set_busy,
             updates::update_check,
