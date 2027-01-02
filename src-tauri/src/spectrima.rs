@@ -57,10 +57,12 @@ pub async fn spectrima_play(id: String, quality: String) -> Result<SpectrimaPlay
         return Err(format!("Play failed: {}", status.as_u16()));
     }
 
-    let reply: SpectrimaReply = response
-        .json()
+    let body = response
+        .text()
         .await
         .map_err(|e| format!("Play failed: {e}"))?;
+    let reply: SpectrimaReply =
+        serde_json::from_str(&body).map_err(|e| format!("Play failed: {e}"))?;
     let url = reply.url.unwrap_or_default();
     if url.is_empty() {
         return Err("Play failed: 404".into());
